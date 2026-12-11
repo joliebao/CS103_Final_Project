@@ -12,9 +12,9 @@ Wordle::Wordle(){
 
 void Wordle::RunGame(){
     if (possible_words.size() > 0){
-        cout << GetWord(); // choose the specific word
+        cout << GetWord() << endl; // choose the specific word; remove the cout post testing
         while(currentGuess != answer && guesses.size() < MAX_ATTEMPTS) {
-            // SubmitGuess();
+            SubmitGuess();
             // CheckGuess();
             break;
         }    
@@ -50,13 +50,11 @@ void Wordle::GetWords(){
 string Wordle::GetWord(){ 
     srand(time(0));
     int random = rand() % possible_words.size();
-    cout << random << endl;
     answer = possible_words.at(random);
 
     // 12/11/26 11:38 AM - used this resource for erase https://www.geeksforgeeks.org/cpp/vector-erase-in-cpp-stl/
     possible_words.erase(possible_words.begin() + random);
 
-    cout << possible_words.size() << endl;
     return answer;
 }
 
@@ -65,12 +63,16 @@ void Wordle::SubmitGuess(){
     cin >> input;
     while (input.length() > WORD_LENGTH || input.length() < WORD_LENGTH){
         if (input.length() > WORD_LENGTH){
-            cout << "Word is too long"; // on the UI it won't print, it will just stop showing up on the screen at 5 letters
+            cout << "Word is too long" << endl; // on the UI it won't print, it will just stop showing up on the screen at 5 letters
         } else {
-            cout << "Word is too short";
+            cout << "Word is too short" << endl;
         }
         cin >> input;
     }
+    for (int i = 0; i < input.size(); i++){ // Make all letters caps
+        input.at(i) = toupper(input.at(i));
+    }
+
     currentGuess = input;
     guesses.push_back(currentGuess);
 }
