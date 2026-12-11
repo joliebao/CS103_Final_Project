@@ -1,14 +1,12 @@
-// headers here ...
+#include <iostream>
+#include <string>
+#include <vector>
+#include "wordle.h"
+#include "wordle.cpp"
 
 int main() {
-
-    /***
-
-     your project code here!
-
-     ***/
-
-
+    Wordle w = Wordle();
+    w.RunGame();
 
     return 0;
 }
