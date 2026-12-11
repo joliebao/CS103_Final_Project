@@ -11,15 +11,14 @@ Wordle::Wordle(){
 }
 
 void Wordle::RunGame(){
-    GetWord(); // choose the specific word
-    while(currentGuess != answer) {
-        if (guesses.size() < MAX_ATTEMPTS){
+    if (possible_words.size() > 0){
+        cout << GetWord(); // choose the specific word
+        while(currentGuess != answer && guesses.size() < MAX_ATTEMPTS) {
             // SubmitGuess();
             // CheckGuess();
-        } else {
             break;
-        }
-    }    
+        }    
+    }
 }
 
 int Wordle::WordsToList(){ // gets words from the txt file into a vector
@@ -49,17 +48,15 @@ void Wordle::GetWords(){
 
 // Chooses a word from the vector and removes it from the vector
 string Wordle::GetWord(){ 
-    cout << "Working";
+    srand(time(0));
     int random = rand() % possible_words.size();
+    cout << random << endl;
     answer = possible_words.at(random);
-    
-    cout << random;
-    cout << answer;
 
     // 12/11/26 11:38 AM - used this resource for erase https://www.geeksforgeeks.org/cpp/vector-erase-in-cpp-stl/
     possible_words.erase(possible_words.begin() + random);
 
-    cout << possible_words.size();
+    cout << possible_words.size() << endl;
     return answer;
 }
 
