@@ -13,12 +13,19 @@ Wordle::Wordle(){
 
 void Wordle::RunGame(){
     if (possible_words.size() > 0){
-        cout << GetWord() << endl; // choose the specific word; remove the cout post testing
+        // cout << GetWord() << endl; // choose the specific word; remove the cout post testing
+        GetWord();
         while (currentGuess != answer && guesses.size() < MAX_ATTEMPTS) {
             SubmitGuess();
             CheckGuess();
-            break;
-        }    
+        }  
+        if (currentGuess == answer) {
+            cout << "\nYou Win" << endl;
+            cout << "You won in: " << guesses.size() << "/" << MAX_ATTEMPTS << endl;
+        } else if (guesses.size() == MAX_ATTEMPTS) {
+            cout << "\nYou Lost" << endl;
+            cout << "The answer was: " << answer << endl;
+        }
     }
 }
 
