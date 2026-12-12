@@ -6,6 +6,7 @@
 using namespace std;
 
 Wordle::Wordle(){
+    guesses.clear();
     WordsToList(); // open input file and put into a vector
     // GetWords(); // FOR TESTING IF VECTOR WAS FILLED
 }
@@ -13,9 +14,9 @@ Wordle::Wordle(){
 void Wordle::RunGame(){
     if (possible_words.size() > 0){
         cout << GetWord() << endl; // choose the specific word; remove the cout post testing
-        while(currentGuess != answer && guesses.size() < MAX_ATTEMPTS) {
+        while (currentGuess != answer && guesses.size() < MAX_ATTEMPTS) {
             SubmitGuess();
-            // CheckGuess();
+            CheckGuess();
             break;
         }    
     }
@@ -48,7 +49,7 @@ void Wordle::GetWords(){
 
 // Chooses a word from the vector and removes it from the vector
 string Wordle::GetWord(){ 
-    srand(time(0));
+    srand(time(0)); // current time is seed
     int random = rand() % possible_words.size();
     answer = possible_words.at(random);
 
@@ -70,6 +71,7 @@ void Wordle::SubmitGuess(){
         cin >> input;
     }
     for (int i = 0; i < input.size(); i++){ // Make all letters caps
+        // 12/11/26 12:32 AM - used this resource https://www.geeksforgeeks.org/cpp/toupper-in-cpp/
         input.at(i) = toupper(input.at(i));
     }
 
@@ -78,8 +80,47 @@ void Wordle::SubmitGuess(){
 }
 
 vector<string> Wordle::CheckGuess(){
+    // First Check - determines the initial color of the letter based on the answer
+    // green = correct place, red = in word, different place, white = not in word
     for (int i = 0; i < WORD_LENGTH; i++){
-        
+        if (answer.at(i) == currentGuess.at(i)){
+            color_score.at(i) = "green"; // if matches
+        } else {
+            color_score.at(i) = "white"; // if not in word at all
+            for (int j = 0; j < WORD_LENGTH; j++){
+                if (currentGuess.at(i) == answer.at(j)){
+                    color_score.at(i) = "red"; // if in word but not at that index
+                }
+            }
+        }
     }
-    return color_score; // will tell the UI that 
+
+    /*  Second Check - if two of the letters in guess are the same and only one of them is in the actual word,
+        change this conditional so that if one is green, change the one not green to white
+        or if both aren't the green placement, change the later instance of the letter to white */
+    for (int i = 0; i < WORD_LENGTH - 1; i++){
+        for (int j = i + 1; j < WORD_LENGTH; j++) {
+            string sol = answer; 
+            char letter = currentGuess.at(i);
+            
+            if ((currentGuess.at(i) == currentGuess.at(j)) && (sol.find(letter) != string::npos)){  // if same letter in guess
+                sol.at(answer.find(letter)) = '-'; // replace first instance of letter with '-'
+
+                if (sol.find(letter) == string::npos){ // check if any repeats in local copy of answer
+                    if (color_score.at(i) == "green" || (color_score.at(i) == "red" && color_score.at(j) == "red")){
+                        color_score.at(j) = "white";
+                    } else if (color_score.at(j) == "green") {
+                        color_score.at(i) = "white";
+                    }
+                }
+            }
+        }
+    }
+
+    for (int i = 0; i < color_score.size(); i++){
+        cout << color_score.at(i) << ", ";
+    }
+    cout << endl;
+
+    return color_score; // will tell the UI the colors
 }

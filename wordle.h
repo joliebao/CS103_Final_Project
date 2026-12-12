@@ -15,7 +15,7 @@ class Wordle {
         vector<string> guesses; // keeps track of the 6 guesses
         vector<vector<int>> results; // results
         vector<char> guess; // for each letter of player's guess
-        vector<string> color_score; // to match with the guess letters
+        vector<string> color_score {"", "", "", "", ""}; // to match with the guess letters
 
         bool gameOver;
         bool won;
