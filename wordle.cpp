@@ -6,6 +6,8 @@
 using namespace std;
 
 Wordle::Wordle(){
+    gameOver = false;
+    won = false;
     guesses.clear();
     WordsToList(); // open input file and put into a vector
     // GetWords(); // FOR TESTING IF VECTOR WAS FILLED
@@ -13,19 +15,22 @@ Wordle::Wordle(){
 
 void Wordle::RunGame(){
     if (possible_words.size() > 0){
-        // cout << GetWord() << endl; // choose the specific word; remove the cout post testing
         GetWord();
         while (currentGuess != answer && guesses.size() < MAX_ATTEMPTS) {
             SubmitGuess();
             CheckGuess();
+            AlphabetsAccessed();
         }  
         if (currentGuess == answer) {
             cout << "\nYou Win" << endl;
             cout << "You won in: " << guesses.size() << "/" << MAX_ATTEMPTS << endl;
+            won = true;
+            wins++;
         } else if (guesses.size() == MAX_ATTEMPTS) {
             cout << "\nYou Lost" << endl;
             cout << "The answer was: " << answer << endl;
         }
+        gameOver = true;
     }
 }
 
@@ -88,12 +93,12 @@ void Wordle::SubmitGuess(){
 
 vector<string> Wordle::CheckGuess(){
     // First Check - determines the initial color of the letter based on the answer
-    // green = correct place, red = in word, different place, white = not in word
+    // green = correct place, red = in word, different place, gray = not in word
     for (int i = 0; i < WORD_LENGTH; i++){
         if (answer.at(i) == currentGuess.at(i)){
             color_score.at(i) = "green"; // if matches
         } else {
-            color_score.at(i) = "white"; // if not in word at all
+            color_score.at(i) = "gray"; // if not in word at all
             for (int j = 0; j < WORD_LENGTH; j++){
                 if (currentGuess.at(i) == answer.at(j)){
                     color_score.at(i) = "red"; // if in word but not at that index
@@ -103,8 +108,8 @@ vector<string> Wordle::CheckGuess(){
     }
 
     /*  Second Check - if two of the letters in guess are the same and only one of them is in the actual word,
-        change this conditional so that if one is green, change the one not green to white
-        or if both aren't the green placement, change the later instance of the letter to white */
+        change this conditional so that if one is green, change the one not green to gray
+        or if both aren't the green placement, change the later instance of the letter to gray */
     for (int i = 0; i < WORD_LENGTH - 1; i++){
         for (int j = i + 1; j < WORD_LENGTH; j++) {
             string sol = answer; 
@@ -115,9 +120,9 @@ vector<string> Wordle::CheckGuess(){
 
                 if (sol.find(letter) == string::npos){ // check if any repeats in local copy of answer
                     if (color_score.at(i) == "green" || (color_score.at(i) == "red" && color_score.at(j) == "red")){
-                        color_score.at(j) = "white";
+                        color_score.at(j) = "gray";
                     } else if (color_score.at(j) == "green") {
-                        color_score.at(i) = "white";
+                        color_score.at(i) = "gray";
                     }
                 }
             }
@@ -125,9 +130,52 @@ vector<string> Wordle::CheckGuess(){
     }
 
     for (int i = 0; i < color_score.size(); i++){
-        cout << color_score.at(i) << ", ";
+        cout << color_score.at(i) << " ";
     }
     cout << endl;
 
+    for (int i = 0; i < currentGuess.length(); i++){
+        int alphabet_index = currentGuess.at(i) - 65;
+        if (alphabet_status.at(alphabet_index) == "white" || alphabet_status.at(alphabet_index) == "red") {
+            alphabet_status.at(alphabet_index) = color_score.at(i);
+        }
+    }
+
     return color_score; // will tell the UI the colors
+}
+
+int Wordle::GetScore(){
+    if (guesses.size() < MAX_ATTEMPTS){
+        return guesses.size();
+    }
+    return -1; // -1 means they did not solve it in the game
+}
+
+string Wordle::GetAnswer(){
+    return answer;
+}
+
+bool Wordle::WonGame(){
+    return won;
+}
+
+bool Wordle::GameEnded(){
+    return gameOver;
+}
+
+int Wordle::GetWinCount(){
+    return wins;
+}
+
+vector<string> Wordle::AlphabetsAccessed() {
+    // printing out alphabet status
+    for (int i = 0; i < 26; i++){
+        cout << alphabet.at(i) << " " << alphabet_status.at(i) << " | ";
+        if ((i+1) % 13 == 0){
+            cout << endl;
+        }
+    }
+    cout << endl;
+
+    return alphabet_status;
 }
