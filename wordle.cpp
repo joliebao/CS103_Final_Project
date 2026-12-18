@@ -9,8 +9,8 @@ Wordle::Wordle(){
     gameOver = false;
     won = false;
     guesses.clear();
+    GetAllowedWords();
     WordsToList(); // open input file and put into a vector
-    // GetWords(); // FOR TESTING IF VECTOR WAS FILLED
 }
 
 void Wordle::RunGame(){
@@ -22,16 +22,37 @@ void Wordle::RunGame(){
             AlphabetsAccessed();
         }  
         if (currentGuess == answer) {
-            cout << "\nYou Win" << endl;
+            cout << "You Win" << endl;
             cout << "You won in: " << guesses.size() << "/" << MAX_ATTEMPTS << endl;
             won = true;
             wins++;
         } else if (guesses.size() == MAX_ATTEMPTS) {
-            cout << "\nYou Lost" << endl;
+            cout << "You Lost" << endl;
             cout << "The answer was: " << answer << endl;
         }
         gameOver = true;
     }
+}
+
+int Wordle::GetAllowedWords(){
+    ifstream inFS;
+    string word;
+    
+    inFS.open("allowedwords.txt");
+    if (!inFS.is_open()) {
+        cout << "Could not open file." << endl;
+        return 1;
+    }
+    while (!inFS.fail()) {
+        inFS >> word;
+        for (int i = 0; i < word.length(); i++){
+            word.at(i) = toupper(word.at(i));
+        }
+        allowed_words += " " + word;
+    }
+    inFS.close();
+
+    return 0;
 }
 
 int Wordle::WordsToList(){ // gets words from the txt file into a vector
@@ -74,11 +95,13 @@ string Wordle::GetWord(){
 void Wordle::SubmitGuess(){
     string input;
     cin >> input;
-    while (input.length() > WORD_LENGTH || input.length() < WORD_LENGTH){
+    while (input.length() != WORD_LENGTH || allowed_words.find(input) == string::npos){
         if (input.length() > WORD_LENGTH){
-            cout << "Word is too long" << endl; // on the UI it won't print, it will just stop showing up on the screen at 5 letters
-        } else {
-            cout << "Word is too short" << endl;
+            cout << "Word is too long." << endl; // on the UI it won't print, it will just stop showing up on the screen at 5 letters
+        } else if (input.length() < WORD_LENGTH){
+            cout << "Word is too short." << endl;
+        } else if (allowed_words.find(input) == string::npos){
+            cout << "Not a word." << endl;
         }
         cin >> input;
     }

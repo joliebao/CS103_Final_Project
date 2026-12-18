@@ -12,6 +12,7 @@ class Wordle {
         string currentGuess;
 
         // Getting the words
+        string allowed_words;
         vector<string> possible_words; 
 
         // Manages the interaction values
@@ -33,6 +34,7 @@ class Wordle {
 
         // --- Functions to run game ---
         void RunGame(); // one game of wordle
+        int GetAllowedWords();
         int WordsToList(); // gets words from the txt file into a vector
         void GetWords();
         string GetWord(); // chooses a word from the txt file
