@@ -38,6 +38,8 @@ int Wordle::GetAllowedWords(){
     ifstream inFS;
     string word;
     
+    // 12/16/26 Found this link for all the words in the text file 
+    // https://github.com/tabatkins/wordle-list/blob/main/words
     inFS.open("allowedwords.txt");
     if (!inFS.is_open()) {
         cout << "Could not open file." << endl;
