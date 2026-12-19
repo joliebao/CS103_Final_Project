@@ -1,12 +1,13 @@
 #include <iostream>
 #include <string>
 #include <vector>
-#include "wordle.h"
-#include "wordle.cpp"
+#include "raylib.h"
+#include "Wordle.cpp"
+#include "Screen.cpp"
 
 int main() {
-    Wordle w = Wordle();
-    w.RunGame();
+    Screen s = Screen();
+    s.CreateHomeScreen();
 
     return 0;
 }

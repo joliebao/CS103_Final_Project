@@ -2,7 +2,7 @@
 #include <string>
 #include <vector>
 #include <fstream>
-#include "wordle.h"
+#include "Wordle.h"
 using namespace std;
 
 Wordle::Wordle(){
@@ -94,6 +94,23 @@ string Wordle::GetWord(){
     return answer;
 }
 
+bool Wordle::CheckGuessLen(string input){
+    return (input.length() == WORD_LENGTH);
+}
+
+bool Wordle::CheckGuessIsWord(string input){
+    return (allowed_words.find(input) == string::npos);
+}
+
+void Wordle::SubmitGuess(string input) {
+    for (int i = 0; i < input.size(); i++){ // Make all letters caps
+        // 12/11/26 12:32 AM - used this resource https://www.geeksforgeeks.org/cpp/toupper-in-cpp/
+        input.at(i) = toupper(input.at(i));
+    }
+    guesses.push_back(input);
+}
+
+// ONLY FOR INTERACTING WITH WORDLE IN TERMINAL
 void Wordle::SubmitGuess(){
     string input;
     cin >> input;

@@ -39,9 +39,12 @@ class Wordle {
         void GetWords();
         string GetWord(); // chooses a word from the txt file
         void SubmitGuess();
+        void SubmitGuess(string input);
         vector<string> CheckGuess(); // returns the resulting colors
 
         // --- Functions to access game information ---
+        bool CheckGuessLen(string input);
+        bool CheckGuessIsWord(string input);
         int GetScore();
         string GetAnswer();
         int GetWinCount();
