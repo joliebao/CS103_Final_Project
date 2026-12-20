@@ -3,11 +3,11 @@
 #include <vector>
 #include "raylib.h"
 #include "Wordle.cpp"
-#include "Screen.cpp"
+#include "HomeScreen.cpp"
 
 int main() {
-    Screen s = Screen();
-    s.CreateHomeScreen();
+    HomeScreen h = HomeScreen();
+    h.CreateHomeScreen();
 
     return 0;
 }

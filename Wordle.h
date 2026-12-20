@@ -43,6 +43,7 @@ class Wordle {
         vector<string> CheckGuess(); // returns the resulting colors
 
         // --- Functions to access game information ---
+        bool CheckWordListsAccessed();
         bool CheckGuessLen(string input);
         bool CheckGuessIsWord(string input);
         int GetScore();

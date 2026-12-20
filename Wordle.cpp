@@ -13,6 +13,7 @@ Wordle::Wordle(){
     WordsToList(); // open input file and put into a vector
 }
 
+// Not used on front end --> used in terminal
 void Wordle::RunGame(){
     if (possible_words.size() > 0){
         GetWord();
@@ -20,7 +21,7 @@ void Wordle::RunGame(){
             SubmitGuess();
             CheckGuess();
             AlphabetsAccessed();
-        }  
+        }
         if (currentGuess == answer) {
             cout << "You Win" << endl;
             cout << "You won in: " << guesses.size() << "/" << MAX_ATTEMPTS << endl;
@@ -37,8 +38,7 @@ void Wordle::RunGame(){
 int Wordle::GetAllowedWords(){
     ifstream inFS;
     string word;
-    
-    // 12/16/26 Found this link for all the words in the text file 
+    // 12/16/26 Found this link for all the words in the text file
     // https://github.com/tabatkins/wordle-list/blob/main/words
     inFS.open("allowedwords.txt");
     if (!inFS.is_open()) {
@@ -60,7 +60,6 @@ int Wordle::GetAllowedWords(){
 int Wordle::WordsToList(){ // gets words from the txt file into a vector
     ifstream inFS;
     string word;
-    
     inFS.open("words.txt");
     if (!inFS.is_open()) {
         cout << "Could not open file." << endl;
@@ -73,7 +72,7 @@ int Wordle::WordsToList(){ // gets words from the txt file into a vector
     inFS.close();
 
     return 0;
-} 
+}
 
 // Prints out all the possible words in the vector (for testing purposes)
 void Wordle::GetWords(){
@@ -83,7 +82,7 @@ void Wordle::GetWords(){
 }
 
 // Chooses a word from the vector and removes it from the vector
-string Wordle::GetWord(){ 
+string Wordle::GetWord(){
     srand(time(0)); // current time is seed
     int random = rand() % possible_words.size();
     answer = possible_words.at(random);
@@ -94,20 +93,13 @@ string Wordle::GetWord(){
     return answer;
 }
 
-bool Wordle::CheckGuessLen(string input){
-    return (input.length() == WORD_LENGTH);
-}
-
-bool Wordle::CheckGuessIsWord(string input){
-    return (allowed_words.find(input) == string::npos);
-}
-
 void Wordle::SubmitGuess(string input) {
     for (int i = 0; i < input.size(); i++){ // Make all letters caps
         // 12/11/26 12:32 AM - used this resource https://www.geeksforgeeks.org/cpp/toupper-in-cpp/
         input.at(i) = toupper(input.at(i));
     }
     guesses.push_back(input);
+    currentGuess = input;
 }
 
 // ONLY FOR INTERACTING WITH WORDLE IN TERMINAL
@@ -154,7 +146,7 @@ vector<string> Wordle::CheckGuess(){
         or if both aren't the green placement, change the later instance of the letter to gray */
     for (int i = 0; i < WORD_LENGTH - 1; i++){
         for (int j = i + 1; j < WORD_LENGTH; j++) {
-            string sol = answer; 
+            string sol = answer;
             char letter = currentGuess.at(i);
             
             if ((currentGuess.at(i) == currentGuess.at(j)) && (sol.find(letter) != string::npos)){  // if same letter in guess
@@ -182,8 +174,19 @@ vector<string> Wordle::CheckGuess(){
             alphabet_status.at(alphabet_index) = color_score.at(i);
         }
     }
-
     return color_score; // will tell the UI the colors
+}
+
+bool Wordle::CheckWordListsAccessed(){
+    return (allowed_words.size() > 0 && possible_words.size() > 0);
+}
+
+bool Wordle::CheckGuessLen(string input){
+    return (input.length() == WORD_LENGTH);
+}
+
+bool Wordle::CheckGuessIsWord(string input){
+    return (allowed_words.find(input) != string::npos);
 }
 
 int Wordle::GetScore(){
@@ -197,16 +200,16 @@ string Wordle::GetAnswer(){
     return answer;
 }
 
+int Wordle::GetWinCount(){
+    return wins;
+}
+
 bool Wordle::WonGame(){
     return won;
 }
 
 bool Wordle::GameEnded(){
     return gameOver;
-}
-
-int Wordle::GetWinCount(){
-    return wins;
 }
 
 vector<string> Wordle::AlphabetsAccessed() {
